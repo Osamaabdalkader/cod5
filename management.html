@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المجموعة - نظام الإحالة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="user-info">
+                <img id="user-avatar" src="https://ui-avatars.com/api/?name=مستخدم&background=random" alt="صورة المستخدم">
+                <span id="username">مستخدم</span>
+            </div>
+            <h1><i class="fas fa-users-cog"></i> إدارة المجموعة</h1>
+            <p>إدارة وتتبع أعضاء شبكتك بشكل كامل</p>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab" onclick="window.location.href='index.html'">الرئيسية</div>
+            <div class="tab" onclick="window.location.href='dashboard.html'">لوحة التحكم</div>
+            <div class="tab" onclick="window.location.href='network.html'">شبكتي</div>
+            <div class="tab active">الإدارة</div>
+            <div class="tab" id="logout-btn">تسجيل الخروج</div>
+        </div>
+        
+        <div class="tab-content active">
+            <h2>إدارة أعضاء الشبكة</h2>
+            <p>من هنا يمكنك إدارة جميع أفراد شبكتك وتتبع أدائهم.</p>
+            
+            <div class="filters">
+                <select class="filter-select" id="level-filter">
+                    <option value="">جميع المستويات</option>
+                    <option value="1">المستوى 1</option>
+                    <option value="2">المستوى 2</option>
+                    <option value="3">المستوى 3</option>
+                    <option value="4">المستوى 4</option>
+                    <option value="5">المستوى 5</option>
+                </select>
+                
+                <select class="filter-select" id="status-filter">
+                    <option value="">جميع الحالات</option>
+                    <option value="active">نشط</option>
+                    <option value="inactive">غير نشط</option>
+                </select>
+                
+                <input type="date" id="date-from" class="filter-date">
+                <input type="date" id="date-to" class="filter-date">
+                
+                <input type="text" id="search-input" placeholder="ابحث بالاسم أو البريد">
+                
+                <button id="apply-filters"><i class="fas fa-filter"></i> تطبيق الفلتر</button>
+                <button id="export-btn"><i class="fas fa-download"></i> تصدير البيانات</button>
+            </div>
+            
+            <div class="stats-summary">
+                <div class="stat-item">
+                    <span class="stat-label">إجمالي الأعضاء:</span>
+                    <span class="stat-value" id="total-members">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">أعضاء نشطون:</span>
+                    <span class="stat-value" id="active-members">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">النقاط المجمعة:</span>
+                    <span class="stat-value" id="total-points">0</span>
+                </div>
+            </div>
+            
+            <div style="overflow-x: auto;">
+                <table class="referrals-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>الاسم <button class="sort-btn" data-sort="name"><i class="fas fa-sort"></i></button></th>
+                            <th>البريد الإلكتروني</th>
+                            <th>المستوى <button class="sort-btn" data-sort="level"><i class="fas fa-sort"></i></button></th>
+                            <th>تاريخ الانضمام <button class="sort-btn" data-sort="joinDate"><i class="fas fa-sort"></i></button></th>
+                            <th>الإحالات <button class="sort-btn" data-sort="referrals"><i class="fas fa-sort"></i></button></th>
+                            <th>النقاط <button class="sort-btn" data-sort="points"><i class="fas fa-sort"></i></button></th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="network-members">
+                        <tr>
+                            <td colspan="9" style="text-align: center;">جاري تحميل البيانات...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination">
+                <button id="prev-page" disabled><i class="fas fa-chevron-right"></i> السابق</button>
+                <span id="pagination-info">الصفحة 1 من 1</span>
+                <button id="next-page" disabled>التالي <i class="fas fa-chevron-left"></i></button>
+                <select id="page-size">
+                    <option value="10">10 لكل صفحة</option>
+                    <option value="25">25 لكل صفحة</option>
+                    <option value="50">50 لكل صفحة</option>
+                    <option value="100">100 لكل صفحة</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- نموذج تعديل العضو -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>تعديل بيانات العضو</h3>
+            <form id="edit-member-form">
+                <input type="hidden" id="edit-member-id">
+                <div class="form-group">
+                    <label for="edit-name">الاسم</label>
+                    <input type="text" id="edit-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-email">البريد الإلكتروني</label>
+                    <input type="email" id="edit-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-points">النقاط</label>
+                    <input type="number" id="edit-points" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-status">الحالة</label>
+                    <select id="edit-status">
+                        <option value="active">نشط</option>
+                        <option value="inactive">غير نشط</option>
+                    </select>
+                </div>
+                <button type="submit">حفظ التغييرات</button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+    <script src="management.js"></script>
+</body>
+</html>
